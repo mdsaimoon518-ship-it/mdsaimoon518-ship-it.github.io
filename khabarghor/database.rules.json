@@ -1,0 +1,34 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "restaurants": {
+      ".read": true,
+      "$rid": {
+        ".write": "auth != null && ((!data.exists() && newData.child('ownerUid').val() === auth.uid) || (data.exists() && data.child('ownerUid').val() === auth.uid && newData.child('ownerUid').val() === auth.uid))",
+        ".validate": "newData.hasChildren(['ownerUid','name','area','phone','address','status'])"
+      }
+    },
+    "menus": {
+      "$rid": {
+        ".read": true,
+        ".write": "auth != null && root.child('restaurants').child($rid).child('ownerUid').val() === auth.uid"
+      }
+    },
+    "orders": {
+      "$rid": {
+        "$oid": {
+          ".read": "auth != null && (data.child('customerUid').val() === auth.uid || root.child('restaurants').child($rid).child('ownerUid').val() === auth.uid)",
+          ".write": "auth != null && ((!data.exists() && newData.child('customerUid').val() === auth.uid) || (data.exists() && root.child('restaurants').child($rid).child('ownerUid').val() === auth.uid))",
+          ".validate": "newData.hasChildren(['customerUid','customerName','phone','address','items','total','status','createdAt'])"
+        }
+      }
+    }
+  }
+}
